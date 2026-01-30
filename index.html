@@ -1,23 +1,50 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="UTF-8" />
-    <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'"
-    />
-    <meta
-      http-equiv="X-Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'"
-    />
-    <title>Hello from Electron renderer!</title>
-  </head>
-  <body>
-    <h1>Hello from Electron renderer!</h1>
-    <p>👋</p>
-    <h2>Info的全局对象信息如下：</h2>
-    <div id="info"></div>
-  </body>
-  <script src="./renderer.js"></script>
+<head>
+    <title>简单文件管理器</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        #content { border: 1px solid #ccc; padding: 15px; margin-top: 10px; 
+                  min-height: 300px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>简单文件管理器</h1>
+        <button id="selectBtn">选择文件</button>
+        <button id="clearBtn">清空内容</button>
+        
+        <div>
+            <h3>文件内容：</h3>
+            <div id="content">请选择一个文件...</div>
+        </div>
+    </div>
+
+    <script>
+        const selectBtn = document.getElementById('selectBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const contentDiv = document.getElementById('content');
+
+        selectBtn.addEventListener('click', async () => {
+            const result = await window.fileAPI.selectFile();
+            
+            if (!result.canceled && result.filePaths.length > 0) {
+                const filePath = result.filePaths[0];
+                const fileResult = await window.fileAPI.readFile(filePath);
+                
+                if (fileResult.success) {
+                    contentDiv.textContent = `文件路径: ${filePath}\n\n${fileResult.content}`;
+                } else {
+                    contentDiv.textContent = `读取文件失败: ${fileResult.error}`;
+                }
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            contentDiv.textContent = '请选择一个文件...';
+        });
+    </script>
+</body>
 </html>
